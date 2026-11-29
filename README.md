@@ -80,6 +80,12 @@ Read the [privacy and security page](https://moodleai.store/privacy.html) for mo
 
 </details>
 
+## 🔒 Release repository and private API
+
+This public repository is for **browser extension releases, installation instructions and issue reports**. The live account, AI and usage API is maintained separately; **no API keys, server secrets or customer database belong here**. Browser extension code is public and must never be treated as an access control. Access, billing status and monthly limits are checked by the server.
+
+Older experimental Worker files, if present in this repository's history, are **not the production account API**. Never deploy them as an active AI endpoint. Report a security concern privately to the maintainer rather than posting access tokens or personal information in a public issue.
+
 ## 🐛 Bug reports
 
 Open a [GitHub issue](https://github.com/alexiscool127-boop/cncaS2/issues) with your **browser**, **extension version**, **question type**, **expected behavior**, and **what happened**. Please never include passwords, access tokens, private questions, or unredacted notes.
