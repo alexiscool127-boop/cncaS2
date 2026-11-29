@@ -1,4 +1,4 @@
-name: Publish Moodle Solver AI beta v0.9.12.11
+name: Publish Moodle Solver AI beta v0.9.12.12
 
 on:
   push:
@@ -20,25 +20,25 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          curl --fail --location --show-error --silent --retry 3 'https://moodleai.store/downloads/moodlesolver-chrome-online-offline-v0.9.12.11.zip' --output moodlesolver-chrome-online-offline-v0.9.12.11.zip
-          curl --fail --location --show-error --silent --retry 3 'https://moodleai.store/downloads/moodlesolver-firefox-online-offline-v0.9.12.10.zip' --output moodlesolver-firefox-online-offline-v0.9.12.10.zip
-          printf '%s  %s\n' 'fe5ebe60f6a0d24238790d3c7f427070f9c28b0cad38114aa12d801def2235da' 'moodlesolver-chrome-online-offline-v0.9.12.11.zip' | sha256sum --check
-          printf '%s  %s\n' '95e713854a983f0ec70eb5256878bc4803add68535fd9bda6e05de00e3829ba9' 'moodlesolver-firefox-online-offline-v0.9.12.10.zip' | sha256sum --check
+          curl --fail --location --show-error --silent --retry 3 'https://moodleai.store/downloads/moodlesolver-chrome-online-offline-v0.9.12.12.zip' --output moodlesolver-chrome-online-offline-v0.9.12.12.zip
+          curl --fail --location --show-error --silent --retry 3 'https://moodleai.store/downloads/moodlesolver-firefox-online-offline-v0.9.12.12.zip' --output moodlesolver-firefox-online-offline-v0.9.12.12.zip
+          printf '%s  %s\n' '7ea672e4360516bcf41fc82dcb481285c0e3e923d6f429a818a91db8e0c5cb28' 'moodlesolver-chrome-online-offline-v0.9.12.12.zip' | sha256sum --check
+          printf '%s  %s\n' 'c1f012d850517a8db76e6e5df19ef0825a62963cca5afe27ffa24fdc96ad37e0' 'moodlesolver-firefox-online-offline-v0.9.12.12.zip' | sha256sum --check
       - name: Publish release without changing older releases
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          if gh release view v0.9.12.11 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo 'Release v0.9.12.11 already exists; no files were overwritten.'
+          if gh release view v0.9.12.12 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo 'Release v0.9.12.12 already exists; no files were overwritten.'
             exit 0
           fi
-          gh release create v0.9.12.11 \
-            moodlesolver-chrome-online-offline-v0.9.12.11.zip \
-            moodlesolver-firefox-online-offline-v0.9.12.10.zip \
+          gh release create v0.9.12.12 \
+            moodlesolver-chrome-online-offline-v0.9.12.12.zip \
+            moodlesolver-firefox-online-offline-v0.9.12.12.zip \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_REF_NAME" \
-            --title '🚀 Moodle Solver AI Beta — Chrome 0.9.12.11 + Firefox 0.9.12.10' \
-            --notes-file docs/releases/v0.9.12.11.md \
+            --title '🚀 Moodle Solver AI Beta — Chrome 0.9.12.12 + Firefox 0.9.12.12' \
+            --notes-file docs/releases/v0.9.12.12.md \
             --latest
