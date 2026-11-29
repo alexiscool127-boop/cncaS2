@@ -24,17 +24,17 @@ Online AI suggestions when you're connected. Offline matching from your own conv
 
 | Browser | Current version | Download |
 |---|---|---|
-| 🌐 Chrome | **0.9.12.12** | [Chrome ZIP](https://moodleai.store/downloads/moodlesolver-chrome-online-offline-v0.9.12.12.zip) |
-| 🦊 Firefox | **0.9.12.12** | [Firefox ZIP](https://moodleai.store/downloads/moodlesolver-firefox-online-offline-v0.9.12.12.zip) |
+| 🌐 Chrome | **0.9.12.14** | [Chrome ZIP](https://moodleai.store/downloads/moodlesolver-chrome-online-offline-v0.9.12.14.zip) |
+| 🦊 Firefox | **0.9.12.14** | [Firefox ZIP](https://moodleai.store/downloads/moodlesolver-firefox-online-offline-v0.9.12.14.zip) |
 | 🌊 Edge | Planned | Not available yet |
 
-These are **testing packages**, not browser-store releases. **Firefox 0.9.12.12 is the confirmed working build**; its temporary 0.9.12.13 diagnostic successor is no longer the recommended download. Chrome currently loads unpacked; Firefox currently requires temporary installation. Browser restart removes a temporary Firefox add-on.
+These are **testing packages**, not browser-store releases. **Offline import:** open the extension popup and click **📚 Add or manage offline notes**. Import the website-converted `.msnotes` file in the persistent library tab; the system file picker can no longer close the importer prematurely. **v0.9.12.14 fixes file import** in Chrome and Firefox. The confirmed online-check build v0.9.12.12 remains preserved in the earlier GitHub release. Chrome currently loads unpacked; Firefox currently requires temporary installation. Browser restart removes a temporary Firefox add-on.
 
 ## 🚀 Start in three steps
 
 1. **📦 Download** the beta for your browser and follow the [installation instructions](https://moodleai.store/#install).
 2. **👤 Sign in** with a verified account to use available online AI checks and view cloud usage.
-3. **🧠 Check with Alt+Z** in Online mode—or **📚 convert your documents into `.msnotes`**, import the pack, and press **Alt+O** for Offline mode. Ordinary PDFs/Word files cannot be imported directly.
+3. **🧠 Check with Alt+Z** in Online mode—or **📚 convert your documents into `.msnotes`**, click **Add or manage offline notes** in the extension, import the pack in the full tab, then choose Offline mode or press **Alt+O**. Ordinary PDFs/Word files cannot be imported directly.
 
 ### ⌨️ Shortcuts
 
