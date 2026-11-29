@@ -1,4 +1,4 @@
-name: Publish offline passage builds
+name: Publish Moodle Solver AI beta v0.9.12.15
 
 on:
   push:
@@ -7,6 +7,7 @@ on:
       - .github/workflows/publish-offline-passages.yml
       - release-overlays/**
       - scripts/package-offline-passages.py
+      - docs/releases/v0.9.12.15.md
   workflow_dispatch:
 
 permissions:
@@ -38,27 +39,28 @@ jobs:
           MOODLE_TEST_ROOT=dist/unpacked node --test release-overlays/offline-retrieval.test.mjs
           unzip -t dist/moodlesolver-chrome-offline-passages-v0.9.12.15.zip | tail -1
           unzip -t dist/moodlesolver-firefox-offline-passages-v0.9.12.15.zip | tail -1
-      - name: Publish Chrome GitHub Release
+          mv dist/moodlesolver-chrome-offline-passages-v0.9.12.15.zip dist/moodlesolver-chrome-online-offline-v0.9.12.15.zip
+          mv dist/moodlesolver-firefox-offline-passages-v0.9.12.15.zip dist/moodlesolver-firefox-online-offline-v0.9.12.15.zip
+          chrome_sha="$(sha256sum dist/moodlesolver-chrome-online-offline-v0.9.12.15.zip | cut -d ' ' -f1)"
+          firefox_sha="$(sha256sum dist/moodlesolver-firefox-online-offline-v0.9.12.15.zip | cut -d ' ' -f1)"
+          sed -e "s/CHROME_SHA256_PLACEHOLDER/$chrome_sha/g" -e "s/FIREFOX_SHA256_PLACEHOLDER/$firefox_sha/g" \
+            docs/releases/v0.9.12.15.md > dist/release-notes.md
+      - name: Publish one combined GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view v0.9.12.15-chrome >/dev/null 2>&1; then
-            echo 'Chrome release already exists; leaving it unchanged.'
+          if gh release view v0.9.12.15 >/dev/null 2>&1; then
+            echo 'Combined release already exists; leaving its assets unchanged.'
           else
-            gh release create v0.9.12.15-chrome \
-              dist/moodlesolver-chrome-offline-passages-v0.9.12.15.zip \
-              --title 'Moodle Solver 0.9.12.15 — Chrome offline passages' \
-              --notes 'Local paragraph lookup; tiny hold-Alt+Z preview; file imports within a small extension window; paste notes in the toolbar popup. Online AI mode is unchanged. No offline AI or automatic answer marking.'
+            gh release create v0.9.12.15 \
+              dist/moodlesolver-chrome-online-offline-v0.9.12.15.zip \
+              dist/moodlesolver-firefox-online-offline-v0.9.12.15.zip \
+              --title '🚀 Moodle Solver AI Beta — Chrome 0.9.12.15 + Firefox 0.9.12.15' \
+              --notes-file dist/release-notes.md --latest
           fi
-      - name: Publish Firefox GitHub Release
+      - name: Verify combined assets
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view v0.9.12.15-firefox >/dev/null 2>&1; then
-            echo 'Firefox release already exists; leaving it unchanged.'
-          else
-            gh release create v0.9.12.15-firefox \
-              dist/moodlesolver-firefox-offline-passages-v0.9.12.15.zip \
-              --title 'Moodle Solver 0.9.12.15 — Firefox offline passages' \
-              --notes 'Local paragraph lookup; tiny hold-Alt+Z preview; file imports within a small extension window; paste notes in the toolbar popup. Online AI mode is unchanged. No offline AI or automatic answer marking.'
-          fi
+          gh release view v0.9.12.15 --json assets | jq -e '.assets | length == 2'
+          gh release view v0.9.12.15 --json assets | jq -e '[.assets[].name] | contains(["moodlesolver-chrome-online-offline-v0.9.12.15.zip","moodlesolver-firefox-online-offline-v0.9.12.15.zip"])'
