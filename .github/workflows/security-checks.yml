@@ -1,0 +1,25 @@
+name: Security checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run repository tests
+        run: node --test ./*.test.mjs
+      - name: Guard retired Worker against re-enabling model spending
+        run: |
+          node --input-type=module -e '
+            import {readFileSync} from "node:fs";
+            const source=readFileSync("worker.mjs","utf8");
+            if (/env\.AI\.|env\.LIMIT\.|\/public\/answer.*fetch\(/.test(source)) {
+              console.error("The retired Worker must not access AI or rate-limit bindings.");
+              process.exit(1);
+            }
+          '
