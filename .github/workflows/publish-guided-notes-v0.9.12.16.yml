@@ -1,0 +1,60 @@
+name: Publish Moodle Solver AI beta v0.9.12.16
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/publish-guided-notes-v0.9.12.16.yml
+      - docs/releases/v0.9.12.16.md
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify both published extension packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          curl --fail --location --silent --show-error --retry 3 \
+            'https://moodleai.store/downloads/moodlesolver-chrome-online-offline-v0.9.12.16.zip' \
+            -o dist/moodlesolver-chrome-online-offline-v0.9.12.16.zip
+          curl --fail --location --silent --show-error --retry 3 \
+            'https://moodleai.store/downloads/moodlesolver-firefox-online-offline-v0.9.12.16.zip' \
+            -o dist/moodlesolver-firefox-online-offline-v0.9.12.16.zip
+          printf '%s\n' \
+            '3581661421113e30c8461ddc0c69e249b1d64d5d838502850dae7b2ab23271c7  dist/moodlesolver-chrome-online-offline-v0.9.12.16.zip' \
+            '821b32852eaf757d0a8b1139414aec70e09a5cb2c5bcbc433ead4317402905d7  dist/moodlesolver-firefox-online-offline-v0.9.12.16.zip' \
+            | sha256sum --check
+          unzip -t dist/moodlesolver-chrome-online-offline-v0.9.12.16.zip | tail -1
+          unzip -t dist/moodlesolver-firefox-online-offline-v0.9.12.16.zip | tail -1
+          test "$(unzip -p dist/moodlesolver-chrome-online-offline-v0.9.12.16.zip manifest.json | python3 -c 'import json,sys;print(json.load(sys.stdin)["version"])')" = '0.9.12.16'
+          test "$(unzip -p dist/moodlesolver-firefox-online-offline-v0.9.12.16.zip manifest.json | python3 -c 'import json,sys;print(json.load(sys.stdin)["version"])')" = '0.9.12.16'
+      - name: Publish one combined Chrome + Firefox release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view v0.9.12.16 >/dev/null 2>&1; then
+            echo 'Combined release exists; leaving published assets unchanged.'
+          else
+            gh release create v0.9.12.16 \
+              dist/moodlesolver-chrome-online-offline-v0.9.12.16.zip \
+              dist/moodlesolver-firefox-online-offline-v0.9.12.16.zip \
+              --title '🚀 Moodle Solver AI Beta — Chrome 0.9.12.16 + Firefox 0.9.12.16' \
+              --notes-file docs/releases/v0.9.12.16.md --latest
+          fi
+      - name: Verify both assets are present
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release view v0.9.12.16 --json assets |
+            jq -e '[.assets[].name] | contains(["moodlesolver-chrome-online-offline-v0.9.12.16.zip","moodlesolver-firefox-online-offline-v0.9.12.16.zip"])'
