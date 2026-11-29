@@ -1,58 +1,89 @@
-# cncaS2
+# 🧠 Moodle Solver AI
 
-cncaS2 is a Firefox extension for requesting AI suggestions on Moodle questions. It uses a Cloudflare Worker.
+### One extension. Two ways to check.
 
-## Use
+Online AI suggestions when you're connected. Offline matching from your own converted notes when you're not. A compact interface with tiny ✓/× indicators, no giant panel.
 
-Hover over a supported question and press Alt+Z. Open the toolbar popup to read the answer and explanation. Hold Shift after Alt+Z to see the answer and explanation. The first hold sends question text to Google in a background tab. The extension uses up to three search excerpts to explain or correct the answer and shows when sources are unavailable. Version 0.9.1 also checks built-in summaries of relevant standards for selected topics. The fixed-size preview starts at 12-pixel text and reduces the size to fit longer answers. Hold Shift and scroll anywhere inside the preview with the wheel or trackpad. Shift plus Up or Down also scrolls longer explanations. Release Shift to close the preview. Repeated questions on the same page can reuse a result from memory. Review suggestions before relying on them.
+**[🌸 Website](https://moodleai.store)** · **[📦 Get the extension](https://moodleai.store/#toolkit)** · **[📚 Convert notes](https://moodleai.store/#toolkit)** · **[👤 Dashboard](https://moodleai.store/dashboard.html)**
 
-Version 0.9.7 optionally includes a private index of class slides as a **secondary cross-check in the Shift explanation**, after any matching standards reference and Google results. The model's initial proposed answer does not use the notes. If no relevant note exists, the extension continues without it. Course notes can be incomplete or wrong and do not override external evidence. Relevant snippets (not all notes) are sent to the explanation service when you request an explanation.
+> 🧪 **Beta software.** This project is independent and is not affiliated with or endorsed by Moodle Pty Ltd. Responses can be incorrect; not every question type is supported. Using an answer assistant in a test or exam without permission may violate academic rules. Only install extensions on devices where you have permission.
 
-Version 0.9.8 collects available Google/standards excerpts and an optional matching note **before** requesting the model's first answer. The pre-answer excerpts are included as clearly labeled, lower-trust context in the question sent to the existing service; no Worker redeploy is required. Notes remain supplemental and never override independent model reasoning or authoritative evidence. If Google is inaccessible, answering still proceeds without search results. This adds a brief wait for the search, and matching reference snippets are sent to the AI service with the question. The Shift explanation can perform a further check.
+## ✨ At a glance
 
-Version 0.9.9 adds **My study notes** to the toolbar popup. Choose Add notes to import TXT, Markdown, CSV, JSON, PPTX, DOCX, or XLSX files. Import progress reports reading, extracting and saving. Extracted text sections are stored in Firefox's `storage.local` and are searchable alongside any privately bundled notes, without repackaging the extension. Only matching excerpts go to the AI service on an answer/explanation request. Binary images, scans, PDF, and legacy `.ppt` are not decoded in-browser; convert them to a supported format with selectable text first. Notes are supplementary, not an answer database or a guarantee of accuracy.
+| Feature | How it works |
+|---|---|
+| 🧠 **Online AI** | Ask for a suggestion on a supported question. Requires an internet connection and a signed-in account with enabled access. |
+| 📚 **Offline notes** | Match supported questions against a converted `.msnotes` pack already imported into the extension. No online answer request is required. |
+| ✅ **Tiny indicators** | Hover an answer choice for a small numbered ✓/× hint when a suggestion is available. |
+| 👀 **Shift preview** | Hold Shift to show a compact answer/explanation box; release to hide. |
+| 👤 **Private dashboard** | See cloud-recorded online AI usage for your signed-in account. Offline matches are local. |
 
-The toolbar button now has a faint translucent icon and a visually blank tooltip. The installed extension name remains `cncaS2`, as Firefox requires a name. User-imported notes are local to the Firefox profile. **Temporary add-ons loaded through `about:debugging` are removed on browser restart, and removing/reinstalling an add-on can erase its storage.** Use Backup in the popup to download the imported-notes JSON first, then re-import that JSON after reinstalling. The ZIP itself still contains any bundled notes independently of local imports.
+**No answer is guaranteed.** If the extension doesn't have enough support or encounters an unsupported layout, it should abstain rather than claim certainty.
 
-Version 0.9.10 accepts ZIP files in the popup. It unpacks an archive in the browser, recursively processes supported Office, PDF and text documents (including nested ZIPs to two levels), reports unsupported or unreadable entries, and indexes matching text into the same local notes store. PDF.js (Mozilla's Apache-2.0-licensed text reader) extracts selectable text from ordinary PDFs. Image-only and scanned pages still require OCR. The importer enforces per-file, entry-count, and total decompression limits to guard against oversized archives. Only extracted text is retained, not the source ZIP or Office files. Cloud sync is not enabled; notes remain on each Firefox profile unless restored from a backup.
+## 📦 Latest beta downloads
 
-Version 0.9.11 collects search snippets with direct background requests, without opening browser tabs. It tries Google first and uses DuckDuckGo's plain-HTML results when Google returns no usable snippets. If neither works, it still answers with available standards references and optional study notes. The former NetAcad launcher was removed so the extension has no tab-opening actions. Search queries are sent to Google and, if necessary, DuckDuckGo when answering or explaining a question.
+| Browser | Current version | Download |
+|---|---|---|
+| 🌐 Chrome | **0.9.12.11** | [Chrome ZIP](https://moodleai.store/downloads/moodlesolver-chrome-online-offline-v0.9.12.11.zip) |
+| 🦊 Firefox | **0.9.12.10** | [Firefox ZIP](https://moodleai.store/downloads/moodlesolver-firefox-online-offline-v0.9.12.10.zip) |
+| 🌊 Edge | Planned | Not available yet |
 
-## Build and test
+These are **testing packages**, not browser-store releases. Chrome currently loads unpacked; Firefox currently requires temporary installation. Browser restart removes a temporary Firefox add-on.
 
-From the repository root, use Python 3 to package the extension with the HTTPS origin of your deployed Worker.
+## 🚀 Start in three steps
 
-Run the calculation and Worker response tests with Node.js before deploying:
+1. **📦 Download** the beta for your browser and follow the [installation instructions](https://moodleai.store/#install).
+2. **👤 Sign in** with a verified account to use available online AI checks and view cloud usage.
+3. **🧠 Check with Alt+Z** in Online mode—or **📚 convert your documents into `.msnotes`**, import the pack, and press **Alt+O** for Offline mode. Ordinary PDFs/Word files cannot be imported directly.
 
-```sh
-node --test *.test.mjs
-```
+### ⌨️ Shortcuts
 
-These tests use mocked AI responses. They check validation, error handling and option mapping; they do not measure real-world AI answer accuracy or exercise the Firefox UI.
+| Keys | Action |
+|---|---|
+| **Alt+Z** | Check a supported question |
+| **Alt+O** | Switch between Online AI 🔴 and Offline notes 🟢 |
+| **Hold Shift** | Show the small answer/explanation preview |
 
-To check real answer accuracy, create a private JSON file containing questions whose answers you have already verified. Each entry needs `stem`, `choices`, `multiple` and either `expectedPositions` (1-based indices) or `expectedAnswer` for a written response. For example:
+<details>
+<summary><strong>🛡️ Offline mode and filtered networks</strong></summary>
 
-```json
-[{"stem":"Which option is correct?","choices":["Incorrect example","Correct example"],"multiple":false,"expectedPositions":[2]}]
-```
+<br>
 
-Then run `node accuracy-eval.mjs verified-questions.json https://your-worker.your-subdomain.workers.dev`. This evaluation does not provide an answer database to the extension. It sends up to 10 verified practice questions to your Worker, reports correctness, and counts errors as incorrect. The score only describes those questions, not a guaranteed accuracy rate. Keep questions and results private if they contain personal or course information.
+Offline notes matching can run without sending an answer request to an online AI service **after** you have installed the extension and imported a supported notes pack. It does not disable network filtering, bypass FortiGuard, or override school device or installation policies. It is limited to what your notes actually support.
 
-```sh
-python package.py https://your-worker.your-subdomain.workers.dev
-```
+</details>
 
-To make a private build containing your own course notes, first extract your lecture files into a `notes-data.js` index and package with `--notes /private/path/notes-data.js`. Only include this file in a ZIP you keep private; do **not** commit the index or the ZIP to a public repository. An ordinary build with no `--notes` still works without notes.
+<details>
+<summary><strong>💳 Planned subscriptions</strong></summary>
 
-Extract cncaS2.zip to a separate directory. In Firefox, open about:debugging, select This Firefox, then Load Temporary Add-on and choose the extracted manifest.json. Reload the add-on after replacing its files to test an update. The ZIP produced by this script is unsigned.
+<br>
 
-## Backend
+- **Current beta:** free, subject to access limits and service availability.
+- **Founding member proposal:** €4.99/month, if launched, using a privately issued one-time invitation.
+- **Standard proposal:** €7.99/month, if launched.
+- **Payments are not live.** Website checkout is a demonstration, and no subscriptions are being sold today.
 
-Deploy worker.mjs with the supplied wrangler.jsonc using a Cloudflare account with Workers AI enabled.
+</details>
 
-```sh
-npx wrangler login
-npx wrangler deploy
-```
+<details>
+<summary><strong>🔐 Privacy and current limitations</strong></summary>
 
-The public extension calls /public/answer, /public/diagram and /public/explain. It sends the selected question and its options when requested. The diagram button also sends the chosen image. The Worker rate limit is configured at 12 requests per minute using a shared key. Legacy invite-protected clients can use the separate /answer and /diagram endpoints when the operator configures the BETA_INVITE Worker secret.
+<br>
+
+- The website's notes converter operates in your browser; `.msnotes` files are **not encrypted**.
+- Offline checks against imported notes run locally.
+- Online requests transmit question text to a connected service. Avoid sharing material you don't have permission to upload.
+- Usage statistics are attached to the signed-in account; online checks may be subject to limits.
+- Some Moodle question layouts, image-heavy questions and unusual formats are not yet fully supported.
+
+Read the [privacy and security page](https://moodleai.store/privacy.html) for more detail.
+
+</details>
+
+## 🐛 Bug reports
+
+Open a [GitHub issue](https://github.com/alexiscool127-boop/cncaS2/issues) with your **browser**, **extension version**, **question type**, **expected behavior**, and **what happened**. Please never include passwords, access tokens, private questions, or unredacted notes.
+
+---
+
+Made for the Moodle platform, independently. 🧡
