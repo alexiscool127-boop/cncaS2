@@ -24,11 +24,11 @@ Online AI suggestions when you're connected. Offline matching from your own conv
 
 | Browser | Current version | Download |
 |---|---|---|
-| 🌐 Chrome | **0.9.12.11** | [Chrome ZIP](https://moodleai.store/downloads/moodlesolver-chrome-online-offline-v0.9.12.11.zip) |
-| 🦊 Firefox | **0.9.12.10** | [Firefox ZIP](https://moodleai.store/downloads/moodlesolver-firefox-online-offline-v0.9.12.10.zip) |
+| 🌐 Chrome | **0.9.12.12** | [Chrome ZIP](https://moodleai.store/downloads/moodlesolver-chrome-online-offline-v0.9.12.12.zip) |
+| 🦊 Firefox | **0.9.12.12** | [Firefox ZIP](https://moodleai.store/downloads/moodlesolver-firefox-online-offline-v0.9.12.12.zip) |
 | 🌊 Edge | Planned | Not available yet |
 
-These are **testing packages**, not browser-store releases. Chrome currently loads unpacked; Firefox currently requires temporary installation. Browser restart removes a temporary Firefox add-on.
+These are **testing packages**, not browser-store releases. **Firefox 0.9.12.12 is the confirmed working build**; its temporary 0.9.12.13 diagnostic successor is no longer the recommended download. Chrome currently loads unpacked; Firefox currently requires temporary installation. Browser restart removes a temporary Firefox add-on.
 
 ## 🚀 Start in three steps
 
@@ -73,7 +73,7 @@ Offline notes matching can run without sending an answer request to an online AI
 - The website's notes converter operates in your browser; `.msnotes` files are **not encrypted**.
 - Offline checks against imported notes run locally.
 - Online requests transmit question text to a connected service. Avoid sharing material you don't have permission to upload.
-- Usage statistics are attached to the signed-in account; online checks may be subject to limits.
+- Usage statistics are attached to the signed-in account; online checks may be subject to limits. Owner changes to account suspension, plan and quota are read on each fresh online API request: users should not need to reload the extension for the next new check. A previously cached result may remain visible until the tab is refreshed or the mode is switched.
 - Some Moodle question layouts, image-heavy questions and unusual formats are not yet fully supported.
 
 Read the [privacy and security page](https://moodleai.store/privacy.html) for more detail.
