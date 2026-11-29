@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Moodle Solver AI · Notes</title>
+  <style>
+    :root{color-scheme:dark;font:16px/1.5 system-ui,-apple-system,sans-serif}
+    *{box-sizing:border-box}
+    body{margin:0;background:#0e1d23;color:#ebf7f4}
+    .layout{max-width:860px;margin:0 auto;padding:15px 14px 28px}
+    header{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+    .brand{display:grid;place-items:center;width:48px;height:48px;border:1px solid #70bca8;border-radius:12px;background:#173d3d;color:#b8f9df;font-size:23px;font-weight:800}
+    h1{font-size:clamp(1.6rem,4vw,2.2rem);line-height:1.2;margin:0}
+    h2{font-size:1.16rem;margin:0 0 8px}
+    .sub{margin:5px 0 0;color:#b2cdc8}
+    .panel{background:#193039;border:1px solid #345d61;border-radius:12px;padding:14px;margin-top:10px}
+    .eyebrow{color:#89cfb7;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;margin:0 0 8px}
+    p{margin:8px 0 14px}
+    .hint{color:#aecac6}
+    .field-title{display:block;font-weight:700;margin:18px 0 9px}
+    input[type=file]{display:block;width:100%;border:1px dashed #7bbfae;border-radius:10px;background:#112c32;color:#e6f8f2;padding:15px;cursor:pointer;font:inherit}
+    input[type=file]:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #ffba69;outline-offset:3px}
+    input::file-selector-button{cursor:pointer;background:#a8e7cb;color:#123129;font:700 14px system-ui;border:0;border-radius:7px;margin-right:14px;padding:11px}
+    button,.action-link{font:700 14px system-ui;cursor:pointer;border-radius:8px;background:#a8e7cb;color:#123129;border:1px solid #a8e7cb;padding:11px 14px}
+    button:disabled{opacity:.5;cursor:default}
+    button.secondary,.action-link{background:transparent;color:#c8f1e5;border-color:#4d8176;text-decoration:none}
+    .buttons{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px;align-items:center}
+    .mode-on{background:#e1f6ed;border-color:#e1f6ed;color:#173d32}
+    [aria-pressed=false]{background:transparent;border-color:#60887f;color:#d2eee6}
+    .notes-top,.progress-top{display:flex;gap:15px;align-items:center;justify-content:space-between}
+    #notes-count{font-weight:700;color:#a8e7cb;white-space:nowrap}
+    #notes-progress-wrap{margin:16px 0}
+    progress{width:100%;height:14px;accent-color:#a8e7cb}
+    #notes-stage,#notes-percent{font-size:14px;color:#b7d7cf}
+    #notes-feedback{min-height:1.3em;color:#a8e7cb;overflow-wrap:anywhere}
+    #note-list{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+    .note-row{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:10px 12px;background:#102830;border:1px solid #355a58;border-radius:9px}
+    .note-row span{min-width:0;overflow-wrap:anywhere}
+    .note-row button{flex-shrink:0;background:transparent;border-color:#658781;color:#d7f5e9;padding:8px 10px}
+    details{margin-top:20px}
+    summary{cursor:pointer;color:#b9dfd5;font-weight:700}
+    footer{color:#95b6ae;margin-top:24px;font-size:13px}
+    a{color:#c2ffdf}
+    @media(max-width:520px){.layout{padding:20px 12px}.panel{padding:18px}.notes-top{align-items:flex-start;flex-direction:column}.note-row{align-items:flex-start}}
+  </style>
+</head>
+<body>
+<main class="layout">
+  <header><span class="brand" aria-hidden="true">M</span><div><h1>Offline Notes Library</h1><p class="sub">Moodle Solver AI · private, stored on this device</p></div></header>
+  <section class="panel" aria-labelledby="import-heading">
+    <p class="eyebrow">Step 1 · Import</p>
+    <h2 id="import-heading">Add your notes here</h2>
+    <p class="hint">This extension window stays open during file selection. Original PDFs, Word, PowerPoint, text, ZIP and .msnotes files are supported.</p>
+    <label class="field-title" for="msnotes-input">Choose notes from your device</label>
+    <input id="msnotes-input" type="file" multiple accept=".msnotes,.pdf,.docx,.pptx,.xlsx,.txt,.md,.csv,.json,.html,.htm,.xml,.zip,.log" aria-describedby="import-description">
+    <p class="hint" id="import-description">Files are indexed locally. Scanned images need OCR first; they cannot be searched as text.</p>
+    <div id="notes-progress-wrap" hidden>
+      <div class="progress-top"><span id="notes-stage">Reading…</span><span id="notes-percent">0%</span></div>
+      <progress id="notes-progress" value="0" max="100" aria-label="Notes import progress"></progress>
+    </div>
+    <p id="notes-feedback" role="status" aria-live="polite"></p>
+  </section>
+  <section class="panel" aria-labelledby="mode-heading">
+    <p class="eyebrow">Step 2 · Choose mode</p>
+    <h2 id="mode-heading">Mode: <span id="mode-label">Online</span></h2>
+    <p class="hint">Offline: hold Alt+Z over a question to read matching note passages. No AI, automatic answers or network requests.</p>
+    <div class="buttons" role="group" aria-label="Answer mode">
+      <button type="button" id="mode-offline" aria-pressed="false">Use Offline notes</button>
+      <button type="button" id="mode-online" aria-pressed="true">Use Online AI</button>
+    </div>
+  </section>
+  <section class="panel" aria-labelledby="notes-heading">
+    <div class="notes-top"><h2 id="notes-heading">Your imported notes</h2><span id="notes-count">0 files · 0 sections</span></div>
+    <p class="hint">You can remove a pack or make a backup. Imported notes are not added to your cloud account.</p>
+    <ul id="note-list"></ul>
+    <div class="buttons"><button type="button" id="backup-notes" class="secondary">Download JSON backup</button></div>
+    <details>
+      <summary>Restore an older Moodle Solver JSON backup</summary>
+      <p class="hint">This option is only for older backups previously exported by Moodle Solver AI, not for ordinary JSON notes.</p>
+      <label class="field-title" for="notes-input">Choose a JSON backup</label>
+      <input id="notes-input" type="file" accept=".json">
+    </details>
+  </section>
+  <footer>Notes stay in the extension's local storage. Export a backup before uninstalling or resetting the extension.</footer>
+</main>
+<script src="notes-pdf.js"></script>
+<script src="notes-import.js"></script>
+<script src="msnotes-import.js"></script>
+<script src="notes-ui.js"></script>
+<script src="notes-page.js"></script>
+</body>
+</html>

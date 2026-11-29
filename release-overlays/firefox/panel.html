@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>cncaS2</title>
+<style>
+  :root{color-scheme:dark}
+  *{box-sizing:border-box}
+  body{width:312px;margin:0;padding:15px;font:13px/1.4 system-ui;background:#13232a;color:#e9f6f4}
+  h2{font-size:17px;margin:0 0 11px;color:white}
+  h3{font-size:13px;margin:0;color:#f4fffd}
+  small,.muted{color:#a6c1bd;font-size:11px}
+  p{margin:8px 0}
+  a{color:#b5f2d6}
+  button,.upload{border:1px solid #72bba8;background:#a8e7cb;color:#123129;border-radius:7px;padding:8px 10px;font:600 12px system-ui;cursor:pointer}
+  button:disabled{opacity:.5;cursor:default}
+  button:focus-visible,.upload:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  #subject{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #written,#reason{max-height:120px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+  body.roomy{width:330px}
+  body.roomy #written,body.roomy #reason{max-height:158px}
+  .notes{border:1px solid #365d5a;background:#182e32;border-radius:9px;margin-top:14px;padding:11px}
+  .notes-top,.progress-top,.note-row,.actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .actions{margin:10px 0 2px;justify-content:flex-start}
+  .upload{display:inline-flex;align-items:center;justify-content:center;flex:1}
+  #backup-notes{background:transparent;color:#c9f6e9;border-color:#477a70}
+  #notes-input{display:none}
+  #notes-progress-wrap{margin-top:10px}
+  progress{display:block;width:100%;height:11px;margin-top:5px;accent-color:#a8e7cb}
+  #notes-feedback{font-size:11px;color:#c8f5e7;overflow-wrap:anywhere}
+  #note-list{padding:0;margin:8px 0;list-style:none;max-height:132px;overflow-y:auto}
+  .note-row{padding:5px 0;border-top:1px solid #2c4f4c}
+  .note-row span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .note-row button{flex:none;padding:2px 6px;background:transparent;color:#d3e9e2;border:1px solid #52726d}
+  .detail{font-size:11px;color:#b3d0c8}
+  .mode-picker{border:1px solid #365d5a;background:#1a3033;border-radius:9px;padding:11px;margin-top:11px}
+  .mode-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .mode-current{font-size:11px;color:#b8d4cf;display:flex;align-items:center;gap:6px}
+  #mode-dot{height:8px;width:8px;display:inline-block;border-radius:100%;background:#e06c64}
+  #mode-dot.offline{background:#44d28c}
+  .mode-buttons{display:flex;gap:7px;margin-top:10px}
+  .mode-buttons button{flex:1;background:#243c3e;color:#c6dfd7;border-color:#3d6760}
+  .mode-buttons button[aria-pressed="true"]{background:#e6eee8;color:#1d3730;border-color:#e6eee8}
+  .mode-help{font-size:10px;color:#93b6af;margin:9px 0 0}
+  .actions{flex-wrap:wrap}
+  .actions .upload{flex:1}
+  #backup-notes{flex-basis:100%}
+  .legacy-restore{margin-top:10px;border-top:1px solid #365d5a;padding-top:8px}
+  .legacy-restore summary{cursor:pointer;color:#b3d0c8;font-size:11px}
+  .legacy-restore .upload{margin-top:8px;width:100%;background:transparent;color:#c9f6e9;border-color:#477a70}
+  .member-account{border:1px solid #72553b;background:#30251f;border-radius:10px;margin:11px 0;padding:13px}
+  .member-account h3{color:#fff0e2;font-size:14px}
+  .member-account p{color:#e9c7a5;line-height:1.5;font-size:12px}
+  .member-account input{width:100%;padding:9px 10px;margin:5px 0;border-radius:7px;background:#201d1b;border:1px solid #796251;color:white;font:13px system-ui}
+  .member-account label{display:block;margin-top:9px;font-size:11px;font-weight:700;color:#e6c9ae}
+  .member-account button{background:#ffad56;color:#2b1b0a;border-color:#ffad56}
+  .member-account .account-actions{display:flex;align-items:center;gap:9px;margin-top:10px}
+  .member-account .account-actions a{color:#ffd0a0;font-size:12px}
+  .member-account #member-feedback{margin:9px 0 0;color:#ffd9b4;overflow-wrap:anywhere}
+  .member-account #member-email{color:#fff;font-weight:700;overflow-wrap:anywhere}
+</style>
+<h2>Moodle Solver AI <small id="version"></small></h2>
+<section id="result" hidden>
+  <strong id="subject"></strong>
+  <p id="written" role="status" tabindex="0"></p>
+  <button id="explain" hidden>Explain (E)</button>
+  <p id="reason" hidden></p>
+</section>
+<p role="status" id="status"></p>
+<section class="member-account" aria-labelledby="member-account-heading">
+  <h3 id="member-account-heading">Your Moodle Solver account</h3>
+  <div id="member-signed-out">
+    <p>Sign in to link online AI checks to your private cloud dashboard.</p>
+    <form id="member-login-form">
+      <label for="member-login-email">Email</label><input id="member-login-email" type="email" autocomplete="email" required placeholder="you@example.com">
+      <label for="member-login-password">Password</label><input id="member-login-password" type="password" autocomplete="current-password" required>
+      <div class="account-actions"><button type="submit">Sign in</button><a href="https://moodleai.store/dashboard.html" target="_blank" rel="noopener noreferrer">Register / reset password</a></div>
+    </form>
+  </div>
+  <div id="member-signed-in" hidden>
+    <p id="member-email"></p><p id="member-cloud-usage" role="status">Checking cloud usage…</p>
+    <div class="account-actions"><button type="button" id="member-logout">Sign out</button><a href="https://moodleai.store/dashboard.html" target="_blank" rel="noopener noreferrer">My dashboard</a></div>
+  </div>
+  <p id="member-feedback" role="status" aria-live="polite"></p>
+</section>
+<section class="mode-picker" aria-labelledby="mode-heading">
+  <div class="mode-heading"><h3 id="mode-heading">Answer mode</h3><span class="mode-current"><i id="mode-dot" aria-hidden="true"></i><span id="mode-label">Online</span></span></div>
+  <div class="mode-buttons" role="group" aria-label="Select answer mode">
+    <button type="button" id="mode-online" aria-pressed="true">Online</button>
+    <button type="button" id="mode-offline" aria-pressed="false">Offline notes</button>
+  </div>
+  <p class="mode-help">Alt+O changes modes. In Offline, hold Alt+Z over a question to peek at local passages.</p>
+</section>
+<section class="notes" aria-labelledby="notes-heading">
+  <div class="notes-top"><h3 id="notes-heading">My study notes</h3><span id="notes-count" class="detail">0 files</span></div>
+  <p class="detail">Import notes directly in a small extension window, or paste text below. No new tab is opened.</p>
+  <div class="actions">
+    <button id="open-notes-library" class="upload" type="button">Add files / manage notes</button>
+  </div>
+  <label for="quick-notes" class="detail">Or paste a note directly here</label>
+  <textarea id="quick-notes" rows="3" placeholder="Paste your study notes…" style="display:block;width:100%;box-sizing:border-box;margin:6px 0;background:#10272c;color:#effaf7;border:1px solid #477a70;border-radius:5px;resize:vertical;font:12px system-ui"></textarea>
+  <button id="save-quick-notes" type="button">Save pasted note</button>
+  <p id="notes-feedback" role="status" aria-live="polite"></p>
+  <small>The file importer also supports backups. Imported notes stay on this device.</small>
+</section>
+<p style="margin-top:13px;text-align:center"><a href="diagnostics.html" target="_blank" rel="noopener noreferrer" style="font-size:12px;font-weight:700">Run extension diagnostics</a></p>
+<script src="member-auth.js"></script>
+<script src="member-login-draft.js"></script>
+<script src="member-ui.js"></script>
+<script src="panel.js"></script>
+<script src="notes-launch.js"></script>
+<script src="notes-quick-add.js"></script>
+</html>

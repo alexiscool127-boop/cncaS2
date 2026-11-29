@@ -1,0 +1,51 @@
+{
+  "manifest_version": 2,
+  "name": "Moodle Solver AI",
+  "version": "0.9.12.15",
+  "description": "Online assistance and private offline passage search on Moodle quizzes.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "windows",
+    "https://moodle.midwest.tus.ie/*",
+    "https://www.google.com/*",
+    "https://html.duckduckgo.com/*",
+    "https://dtqyvxjfyahdbrzixhjg.supabase.co/*",
+    "https://moodlesolver-core-api.quizpilot-fe0dd401.workers.dev/*"
+  ],
+  "browser_action": {
+    "default_popup": "panel.html",
+    "default_title": "Moodle Solver AI",
+    "default_icon": {"16": "icon.svg", "32": "icon.svg"}
+  },
+  "background": {
+    "scripts": [
+      "origin.js",
+      "member-auth.js",
+      "references.js",
+      "bundled-notes.js",
+      "notes-lookup.js",
+      "search-results.js",
+      "answer-validation.js",
+      "background.js"
+    ]
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "quizpilot-college@quizpilot.invalid",
+      "data_collection_permissions": {"required": ["websiteContent"]}
+    }
+  },
+  "content_scripts": [{
+    "matches": ["*://*/mod/quiz/*", "https://moodle.midwest.tus.ie/*"],
+    "js": ["offline-matcher.js", "offline-peek.js"],
+    "run_at": "document_idle"
+  }],
+  "commands": {
+    "switch-mode": {
+      "suggested_key": {"default": "Alt+O"},
+      "description": "Switch between online and offline notes mode"
+    }
+  }
+}
