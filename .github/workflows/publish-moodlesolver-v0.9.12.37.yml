@@ -1,0 +1,99 @@
+name: Publish Moodle Solver AI v0.9.12.37 and keep latest release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/publish-moodlesolver-v0.9.12.37.yml
+      - docs/releases/v0.9.12.37.md
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-moodlesolver-v0.9.12.37
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out release notes
+        uses: actions/checkout@v4
+      - name: Download and validate both current website builds
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          curl --fail --location --silent --show-error --retry 3 \
+            'https://moodleai.store/downloads/moodlesolver-chrome-online-v0.9.12.37.zip' \
+            -o dist/moodlesolver-chrome-online-v0.9.12.37.zip
+          curl --fail --location --silent --show-error --retry 3 \
+            'https://moodleai.store/downloads/moodlesolver-firefox-online-v0.9.12.37.zip' \
+            -o dist/moodlesolver-firefox-online-v0.9.12.37.zip
+          printf '%s\n' \
+            '019c9e93fb6c4f4ad6734540b51c6f88684c18274dcdab0027eb38c3d4b225b6  dist/moodlesolver-chrome-online-v0.9.12.37.zip' \
+            'f91464f82da844e6e46f5451d42cc479e9d0cd5aa0a9e03e9ff57024d86129ed  dist/moodlesolver-firefox-online-v0.9.12.37.zip' \
+            | sha256sum --check
+          unzip -t dist/moodlesolver-chrome-online-v0.9.12.37.zip | tail -1
+          unzip -t dist/moodlesolver-firefox-online-v0.9.12.37.zip | tail -1
+          for browser in chrome firefox; do
+            version="$(unzip -p "dist/moodlesolver-${browser}-online-v0.9.12.37.zip" manifest.json | python3 -c 'import json,sys; print(json.load(sys.stdin)["version"])')"
+            test "$version" = '0.9.12.37'
+          done
+      - name: Publish combined Chrome and Firefox release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view v0.9.12.37 >/dev/null 2>&1; then
+            echo 'Current release exists; checking its assets before cleanup.'
+          else
+            gh release create v0.9.12.37 \
+              dist/moodlesolver-chrome-online-v0.9.12.37.zip \
+              dist/moodlesolver-firefox-online-v0.9.12.37.zip \
+              --title '🚀 Moodle Solver AI — Chrome 0.9.12.37 + Firefox 0.9.12.37' \
+              --notes-file docs/releases/v0.9.12.37.md \
+              --target "$GITHUB_REF_NAME" --latest
+          fi
+      - name: Verify published GitHub assets round trip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p published
+          gh release view v0.9.12.37 --json assets |
+            jq -e '[.assets[].name] | contains(["moodlesolver-chrome-online-v0.9.12.37.zip","moodlesolver-firefox-online-v0.9.12.37.zip"])'
+          gh release download v0.9.12.37 --dir published --pattern 'moodlesolver-*-online-v0.9.12.37.zip'
+          printf '%s\n' \
+            '019c9e93fb6c4f4ad6734540b51c6f88684c18274dcdab0027eb38c3d4b225b6  published/moodlesolver-chrome-online-v0.9.12.37.zip' \
+            'f91464f82da844e6e46f5451d42cc479e9d0cd5aa0a9e03e9ff57024d86129ed  published/moodlesolver-firefox-online-v0.9.12.37.zip' \
+            | sha256sum --check
+      - name: Remove older published releases after successful verification
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          latest="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '.tag_name')"
+          if [ "$latest" != 'v0.9.12.37' ]; then
+            echo "Latest release is $latest, not v0.9.12.37. Refusing to remove other releases."
+            exit 1
+          fi
+          mapfile -t old_releases < <(
+            gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+              --jq '.[] | select(.draft == false and .tag_name != "v0.9.12.37") | .tag_name'
+          )
+          for tag in "${old_releases[@]}"; do
+            [ -n "$tag" ] || continue
+            echo "Removing older release: $tag (preserving its Git tag)"
+            gh release delete "$tag" --yes
+          done
+          remaining="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq '.[] | select(.draft == false) | .tag_name')"
+          test "$remaining" = 'v0.9.12.37'
+          echo 'Exactly one published release remains: v0.9.12.37'
